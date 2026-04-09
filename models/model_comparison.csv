@@ -1,0 +1,6 @@
+Model,CV_Accuracy,Val_Accuracy,Val_Precision,Val_Recall,Val_F1,Val_AUC_ROC,Train_Time_s
+Logistic Regression,1.0000 ± 0.0000,1.0,1.0,1.0,1.0,1.0,2.17
+SGD Classifier,1.0000 ± 0.0000,1.0,1.0,1.0,1.0,1.0,1.41
+Random Forest,1.0000 ± 0.0000,1.0,1.0,1.0,1.0,1.0,3.02
+Linear SVM,1.0000 ± 0.0000,1.0,1.0,1.0,1.0,1.0,0.48
+XGBoost,1.0000 ± 0.0000,1.0,1.0,1.0,1.0,1.0,4.97

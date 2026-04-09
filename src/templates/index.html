@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthSeeker - Verify Reality in Real-Time</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d111c;
+            --panel-bg: rgba(22, 27, 42, 0.7);
+            --card-bg: rgba(28, 34, 52, 0.6);
+            --input-bg: rgba(15, 19, 32, 0.85);
+            --border-col: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(255, 255, 255, 0.2);
+            --text-main: #f0f4f8;
+            --text-muted: #8b95a5;
+            --accent-blue: #38bdf8;
+            --accent-blue-hover: #0284c7;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-red: #f43f5e;
+            --accent-orange: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes float-subtle {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        /* Ambient Nebula Background */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-color: #060b17;
+            /* Dark navy base */
+            background-image: linear-gradient(rgba(6, 11, 23, 0.75), rgba(6, 11, 23, 0.75)), url('/static/nebula.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            padding: 24px 32px;
+            z-index: 10;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .nav-logo svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent-blue);
+        }
+
+        .nav-logo .truth {
+            color: #fff;
+        }
+
+        .nav-logo .seeker {
+            color: var(--accent-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-highlight);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 8px 24px;
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #fff;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 50px;
+            z-index: 10;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 .real-time {
+            color: var(--accent-blue);
+            text-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Main Dashboard Container */
+        .dashboard {
+            display: flex;
+            gap: 24px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 32px;
+            margin-bottom: 60px;
+            z-index: 10;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                flex-direction: column;
+            }
+        }
+
+        /* Left Side */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 320px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .card-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Processing Node Map */
+        .node-map {
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+            height: 140px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .node-center {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            border: 2px solid var(--accent-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            z-index: 2;
+        }
+
+        .lines {
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><line x1="10%" y1="10%" x2="50%" y2="50%" stroke="rgba(56,189,248,0.3)" stroke-width="1"/><line x1="90%" y1="20%" x2="50%" y2="50%" stroke="rgba(56,189,248,0.3)" stroke-width="1"/><line x1="80%" y1="90%" x2="50%" y2="50%" stroke="rgba(56,189,248,0.3)" stroke-width="1"/><line x1="20%" y1="80%" x2="50%" y2="50%" stroke="rgba(56,189,248,0.3)" stroke-width="1"/></svg>') no-repeat center center;
+            background-size: cover;
+            opacity: 0.8;
+        }
+
+        .progress-block {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-block .acc {
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .progress-bar-container {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-blue);
+            width: 98%;
+            border-radius: 2px;
+        }
+
+        /* Protection Status */
+        .protection-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .shield-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Source Reliability */
+        .source-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .sr-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .sr-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sr-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bar-bg {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .c-blue {
+            color: var(--accent-blue);
+        }
+
+        .bg-blue {
+            background: var(--accent-blue);
+        }
+
+        .c-purple {
+            color: var(--accent-purple);
+        }
+
+        .bg-purple {
+            background: var(--accent-purple);
+        }
+
+        .c-red {
+            color: var(--accent-red);
+        }
+
+        .bg-red {
+            background: var(--accent-red);
+        }
+
+        .live-index-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+            border-top: 1px solid var(--border-col);
+            padding-top: 16px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            margin-right: 6px;
+            display: inline-block;
+            box-shadow: 0 0 6px var(--accent-green);
+        }
+
+        /* Right / Main Content Panel */
+        .main-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(20, 25, 40, 0.6), rgba(10, 15, 25, 0.4));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 1px solid rgba(255, 255, 255, 0.25);
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            backdrop-filter: blur(32px) saturate(200%);
+            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            animation: float-subtle 8s ease-in-out infinite;
+        }
+
+        /* Top Tabs */
+        .tabs {
+            display: flex;
+            padding: 16px 24px 0;
+            border-bottom: 1px solid var(--border-col);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .tab:hover {
+            color: #fff;
+        }
+
+        .tab.active {
+            color: #fff;
+            border-bottom-color: var(--accent-blue);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .panel-content {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            min-height: 140px;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: rgba(56, 189, 248, 0.6);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.15), inset 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            outline: none;
+            resize: none;
+        }
+
+        textarea {
+            flex: 1;
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: rgba(139, 149, 165, 0.6);
+        }
+
+        /* Drag and Drop Zone */
+        .drop-zone {
+            display: none;
+            /* hidden by default, toggled via JS */
+            flex: 1;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .tags-area {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .panel-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggles {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--accent-blue);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .check-text {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .check-text svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--accent-green);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.8), rgba(2, 132, 199, 0.8));
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(2, 132, 199, 0.9));
+            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sys-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background: rgba(0, 0, 0, 0.2);
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .sys-status .reqs {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Global Index Lower Right */
+        .global-index {
+            position: absolute;
+            bottom: -60px;
+            /* will overlap lower body */
+            right: 0;
+            width: 280px;
+        }
+
+        /* Results Display (Overlays/Replaces Input Zone) */
+        .results-view {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-verdict {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-col);
+            margin-bottom: 20px;
+        }
+
+        .result-verdict h2 {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            text-shadow: 0 0 20px currentColor;
+            /* dynamic color */
+        }
+
+        .result-verdict p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .res-real {
+            color: var(--accent-green);
+        }
+
+        .res-fake {
+            color: var(--accent-red);
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-card h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .ev-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ev-item {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .ev-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+        }
+
+        .src-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .src-link:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-layer"></div>
+
+    <!-- NavBar -->
+    <header class="navbar">
+        <div class="nav-logo">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span><span class="truth">Truth</span><span class="seeker">Seeker</span></span>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Verify Reality in <span class="real-time">Real-Time</span></h1>
+        <p>AI-powered authenticity detection for the digital age. Instantly analyze articles, URLs, and images for
+            misinformation.</p>
+    </section>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="glass-card">
+                <div class="card-header">
+                    <span>AI Processing Flow</span>
+                    <svg style="width:14px;height:14px;fill:var(--text-muted)" viewBox="0 0 24 24">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+                <div class="node-map">
+                    <div class="lines"></div>
+                    <div class="node-center">All</div>
+                    <div
+                        style="position:absolute; top:20px; left:20px; width:4px; height:4px; border-radius:50%; background:var(--accent-blue); box-shadow:0 0 8px #38bdf8;">
+                    </div>
+                    <div
+                        style="position:absolute; bottom:20px; right:30px; width:5px; height:5px; border-radius:50%; background:var(--accent-blue); box-shadow:0 0 8px #38bdf8;">
+                    </div>
+                </div>
+                <div class="progress-block">
+                    <span>NLP Engine Active</span>
+                    <span class="acc">98% Acc.</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-header">
+                    <span>Source Reliability</span>
+                    <svg style="width:14px;height:14px;fill:var(--text-muted)" viewBox="0 0 24 24">
+                        <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v18z" />
+                        <path d="M14 2v6h6M8 12h8M8 16h8M8 8h2" />
+                    </svg>
+                </div>
+
+                <div class="source-row">
+                    <div class="sr-top">
+                        <div class="sr-name">
+                            <div class="sr-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                    stroke="var(--accent-blue)" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                </svg></div> Reuters
+                        </div>
+                        <div class="c-blue" style="font-weight:600">98.2%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill bg-blue" style="width:98.2%"></div>
+                    </div>
+                </div>
+                <div class="source-row">
+                    <div class="sr-top">
+                        <div class="sr-name">
+                            <div class="sr-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                    stroke="var(--accent-purple)" stroke-width="2">
+                                    <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+                                    <circle cx="5" cy="19" r="1" />
+                                </svg></div> TechDaily
+                        </div>
+                        <div class="c-purple" style="font-weight:600">74.5%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill bg-purple" style="width:74.5%"></div>
+                    </div>
+                </div>
+                <div class="source-row">
+                    <div class="sr-top">
+                        <div class="sr-name">
+                            <div class="sr-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                    stroke="var(--accent-red)" stroke-width="2">
+                                    <path
+                                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" />
+                                </svg></div> Unverified Blog
+                        </div>
+                        <div class="c-red" style="font-weight:600">12.8%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill bg-red" style="width:12.8%"></div>
+                    </div>
+                </div>
+                <div class="live-index-footer">
+                    <div><span class="live-dot"></span>Live Index</div>
+                    <div style="font-family:monospace">DB_V.9.2</div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="position:relative;">
+                <div class="card-header">GLOBAL TRUTH INDEX</div>
+                <div class="source-row">
+                    <div class="sr-top">
+                        <div style="font-size:0.8rem">• North America</div>
+                        <div class="c-green" style="font-size:0.8rem;color:var(--accent-green)">88.4%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill bg-blue" style="width:88.4%"></div>
+                    </div>
+                </div>
+                <div class="source-row">
+                    <div class="sr-top">
+                        <div style="font-size:0.8rem">• Europe</div>
+                        <div class="c-green" style="font-size:0.8rem;color:var(--accent-green)">92.1%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill bg-blue" style="width:92.1%"></div>
+                    </div>
+                </div>
+                <div class="source-row" style="margin-bottom:0">
+                    <div class="sr-top">
+                        <div style="font-size:0.8rem">• Asia Pacific</div>
+                        <div style="font-size:0.8rem;color:#eab308">76.3%</div>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill" style="background-color:#8b5cf6;width:76.3%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Panel -->
+        <main class="main-panel">
+            <div class="tabs">
+                <div class="tab active" data-mode="text" onclick="switchMode('text')">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg> Paste Text
+                </div>
+                <div class="tab" data-mode="url" onclick="switchMode('url')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg> Analyze URL
+                </div>
+                <div class="tab" data-mode="image" onclick="switchMode('image')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg> Upload Image
+                </div>
+            </div>
+
+            <!-- Input View -->
+            <div id="input-view" class="panel-content">
+                <div class="input-wrapper" id="iw-text">
+                    <div class="input-label">Content Source</div>
+                    <textarea id="val-text"
+                        placeholder="Paste article content here to check for authenticity..."></textarea>
+                </div>
+
+                <div class="input-wrapper" id="iw-url" style="display:none; justify-content:center;">
+                    <div class="input-label">Article URL</div>
+                    <input type="url" id="val-url" placeholder="https://news.com/article...">
+                </div>
+
+                <div class="input-wrapper" id="iw-image"
+                    style="display:none; background:transparent; padding:0; border:none; border-radius:0;">
+                    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('val-file').click()"
+                        style="display:flex;">
+                        <svg width="40" height="40" style="margin-bottom:16px; color:var(--text-muted)"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                        <p>Click to upload or drag image here</p>
+                        <p style="font-size:0.8rem; margin-top:8px;">PNG, JPG, WEBP</p>
+                        <input type="file" id="val-file" accept="image/*" style="display:none"
+                            onchange="document.getElementById('dl-name').innerText = this.files[0]?.name || ''">
+                        <div id="dl-name" style="margin-top:10px; color:var(--accent-blue); font-size:0.9rem;"></div>
+                    </div>
+                </div>
+
+                <div class="panel-footer">
+                    <div class="toggles">
+                        <div class="check-text">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                            SerpApi Connected
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="btn-verify" onclick="handleVerify()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        Verify Authenticity
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results View -->
+            <div id="results-view" class="panel-content results-view">
+                <div class="result-verdict">
+                    <p>Analysis Complete</p>
+                    <h2 id="res-title" class="res-fake">FAKE</h2>
+                    <p id="res-sub">Style matches deceptive patterns</p>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-card">
+                        <h4>Confidence Breakdown</h4>
+                        <div class="source-row">
+                            <div class="sr-top">
+                                <div><span style="color:var(--accent-green)">Real</span></div>
+                                <div id="res-real-pct">0%</div>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill bg-blue" id="res-real-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="source-row" style="margin-bottom:0">
+                            <div class="sr-top">
+                                <div><span style="color:var(--accent-red)">Fake</span></div>
+                                <div id="res-fake-pct">0%</div>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill bg-red" id="res-fake-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-card" id="fact-card" style="display:none;">
+                        <h4>Factual Evidence</h4>
+                        <p id="fact-expl" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;"></p>
+                        <ul class="ev-list" id="ev-list"></ul>
+                    </div>
+
+                    <div class="detail-card" id="src-card" style="display:none;">
+                        <h4>Sources</h4>
+                        <div id="src-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                </div>
+
+                <div style="text-align:right;">
+                    <button class="reset-btn" onclick="resetView()">← Analyze Another</button>
+                </div>
+            </div>
+
+            <div class="sys-status">
+                <div class="reqs">
+                </div>
+                <div class="check-text" style="color:var(--accent-green); font-size:0.8rem;">
+                    <span
+                        style="display:inline-block; width:6px; height:6px; background:var(--accent-green); border-radius:50%; box-shadow:0 0 6px var(--accent-green);"></span>
+                    System Operational
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentMode = 'text';
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-mode="${mode}"]`).classList.add('active');
+
+            document.getElementById('iw-text').style.display = 'none';
+            document.getElementById('iw-url').style.display = 'none';
+            document.getElementById('iw-image').style.display = 'none';
+
+            if (mode === 'text') {
+                document.getElementById('iw-text').style.display = 'flex';
+            } else if (mode === 'url') {
+                document.getElementById('iw-url').style.display = 'flex';
+            } else if (mode === 'image') {
+                document.getElementById('iw-image').style.display = 'flex';
+            }
+        }
+
+        async function handleVerify() {
+            let url = '/predict';
+            let body;
+            let hdrs = {};
+
+            if (currentMode === 'text') {
+                const txt = document.getElementById('val-text').value.trim();
+                if (!txt) return alert("Please enter some text.");
+                hdrs = { 'Content-Type': 'application/json' };
+                body = JSON.stringify({ text: txt });
+            } else if (currentMode === 'url') {
+                const lnk = document.getElementById('val-url').value.trim();
+                if (!lnk) return alert("Please enter a URL.");
+                url = '/predict-url';
+                hdrs = { 'Content-Type': 'application/json' };
+                body = JSON.stringify({ url: lnk });
+            } else {
+                const file = document.getElementById('val-file').files[0];
+                if (!file) return alert("Please upload an image.");
+                url = '/predict-image';
+                const fd = new FormData();
+                fd.append('file', file);
+                body = fd;
+            }
+
+            const btn = document.getElementById('btn-verify');
+            const ogHtml = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> Processing...';
+            btn.disabled = true;
+
+            const t0 = performance.now();
+
+            try {
+                const opts = { method: 'POST', body };
+                if (currentMode !== 'image') opts.headers = hdrs;
+
+                const resp = await fetch(url, opts);
+                const data = await resp.json();
+
+                if (!resp.ok) throw new Error(data.error || 'Server error');
+
+                const t1 = performance.now();
+
+                showResults(data);
+
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+            } finally {
+                btn.innerHTML = ogHtml;
+                btn.disabled = false;
+            }
+        }
+
+        function showResults(data) {
+            document.getElementById('input-view').style.display = 'none';
+            document.getElementById('results-view').style.display = 'block';
+
+            const fact = data.fact_check;
+            let finalVerdict = 'UNVERIFIED';
+            let vClass = '';
+
+            if (fact && fact.verdict !== 'Unknown') {
+                finalVerdict = fact.verdict === 'Likely True' ? 'TRUE' : 'FAKE';
+            } else {
+                finalVerdict = data.prediction === 'Real' ? 'TRUE' : 'FAKE';
+            }
+
+            vClass = finalVerdict === 'TRUE' ? 'res-real' : 'res-fake';
+            const titleEl = document.getElementById('res-title');
+            titleEl.textContent = finalVerdict;
+            titleEl.className = vClass;
+
+            document.getElementById('res-sub').textContent = `Style Prediction: ${data.style_prediction || 'N/A'}`;
+
+            const cr = Number(data.confidence_real || 0).toFixed(1);
+            const cf = Number(data.confidence_fake || 0).toFixed(1);
+
+            document.getElementById('res-real-pct').textContent = `${cr}%`;
+            document.getElementById('res-real-bar').style.width = `${cr}%`;
+
+            document.getElementById('res-fake-pct').textContent = `${cf}%`;
+            document.getElementById('res-fake-bar').style.width = `${cf}%`;
+
+            if (fact && fact.explanation) {
+                document.getElementById('fact-card').style.display = 'block';
+                document.getElementById('fact-expl').textContent = fact.explanation;
+
+                const evList = document.getElementById('ev-list');
+                if (fact.evidence && fact.evidence.length > 0) {
+                    evList.innerHTML = fact.evidence.map(e => `<li class="ev-item">${e}</li>`).join('');
+                } else {
+                    evList.innerHTML = '<li class="ev-item">No specific evidence snippets found.</li>';
+                }
+            } else {
+                document.getElementById('fact-card').style.display = 'none';
+            }
+
+            if (fact && fact.sources && fact.sources.length > 0) {
+                document.getElementById('src-card').style.display = 'block';
+                document.getElementById('src-list').innerHTML = fact.sources.map(s =>
+                    `<a href="${s.link}" target="_blank" class="src-link">↗ ${s.title || s.link}</a>`
+                ).join('');
+            } else {
+                document.getElementById('src-card').style.display = 'none';
+            }
+        }
+
+        function resetView() {
+            document.getElementById('results-view').style.display = 'none';
+            document.getElementById('input-view').style.display = 'flex';
+        }
+
+        // Drag and drop image
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', (e) => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                document.getElementById('val-file').files = e.dataTransfer.files;
+                document.getElementById('dl-name').innerText = e.dataTransfer.files[0].name;
+            }
+        });
+    </script>
+</body>
+
+</html>
