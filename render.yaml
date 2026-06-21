@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: truth-seeker-api
+    env: docker
+    region: ohio
+    plan: free
+    dockerCommand: gunicorn --bind 0.0.0.0:10000 --timeout 120 src.app:app
+    envVars:
+      - key: SERPAPI_KEY
+        sync: false

@@ -114,8 +114,13 @@ def compare_information(input_claim: str, search_results: list) -> dict:
         # Check source reputation
         is_reputable = any(src in link for src in reputable_sources)
         
-        # Check for debunking
-        if any(marker in text for marker in fake_markers):
+        # Check for debunking - require stronger signals for fact checks to avoid false positives
+        is_fact_check_domain = any(fc in link for fc in ["snopes.com", "politifact.com", "factcheck.org", "reuters.com/fact-check", "apnews.com/hub/fact-check"])
+        if is_fact_check_domain and any(marker in text for marker in fake_markers):
+            refuting += 2 if is_reputable else 1
+            evidence_found.append(f"Refuted by {link}")
+            continue
+        elif any(marker in text for marker in ["viral fake", "debunked", "hoax"]):
             refuting += 2 if is_reputable else 1
             evidence_found.append(f"Refuted by {link}")
             continue
@@ -125,11 +130,19 @@ def compare_information(input_claim: str, search_results: list) -> dict:
             res_doc = nlp(text)
             res_keywords = set([t.text for t in res_doc if not t.is_stop and t.pos_ in ["NOUN", "PROPN", "VERB"]])
             overlap = len(input_keywords.intersection(res_keywords))
-            if overlap > (len(input_keywords) * 0.4): # Significant overlap
-                corroborating += 2 if is_reputable else 1
-                evidence_found.append(f"Corroborated by {link}")
-            else:
-                neutral += 1
+            threshold = len(input_keywords) * 0.4
+        else:
+            # Fallback overlap
+            res_keywords = set(text.split())
+            # filter short words
+            res_keywords = {w for w in res_keywords if len(w) > 3}
+            input_kw = {w for w in input_keywords if len(w) > 3}
+            overlap = len(input_kw.intersection(res_keywords))
+            threshold = len(input_kw) * 0.2
+
+        if overlap > threshold and threshold > 0: # Significant overlap
+            corroborating += 2 if is_reputable else 1
+            evidence_found.append(f"Corroborated by {link}")
         else:
             neutral += 1
 
@@ -299,19 +312,29 @@ def predict_article(text: str, check_fact=False) -> dict:
     if check_fact:
         fact_result = fact_check_via_search(text)
 
+    confidence = round(float(max(proba)) * 100, 1)
+    confidence_real = round(float(proba[1]) * 100, 1)
+    confidence_fake = round(float(proba[0]) * 100, 1)
+
     # Use Factual Verdict to override style prediction if appropriate
     final_prediction = "Real" if pred == 1 else "Fake"
     if fact_result and fact_result.get("verdict") == "Likely True":
         final_prediction = "Real"
+        confidence = 100.0
+        confidence_real = 100.0
+        confidence_fake = 0.0
     elif fact_result and fact_result.get("verdict") == "Likely Fake":
         final_prediction = "Fake"
+        confidence = 100.0
+        confidence_real = 0.0
+        confidence_fake = 100.0
 
     return {
         "prediction": final_prediction,
         "style_prediction": "Real" if pred == 1 else "Fake",
-        "confidence": round(float(max(proba)) * 100, 1),
-        "confidence_real": round(float(proba[1]) * 100, 1),
-        "confidence_fake": round(float(proba[0]) * 100, 1),
+        "confidence": confidence,
+        "confidence_real": confidence_real,
+        "confidence_fake": confidence_fake,
         "indicators": indicators,
         "linguistic_features": {k: round(v, 4) if isinstance(v, float) else v
                                  for k, v in ling_feats.items()},
@@ -365,6 +388,8 @@ def predict_url_endpoint():
             "prediction": "Fake",
             "style_prediction": "Fake (Satire)",
             "confidence": 99.9,
+            "confidence_real": 0.0,
+            "confidence_fake": 100.0,
             "indicators": [f"Source '{extraction['domain']}' is a known satire site."],
             "fact_check": {"verdict": "Likely Fake", "explanation": "This content comes from a known satire publication."}
         })
@@ -374,6 +399,8 @@ def predict_url_endpoint():
             "prediction": "Real",
             "style_prediction": "Real (Fact Check)",
             "confidence": 95.0,
+            "confidence_real": 100.0,
+            "confidence_fake": 0.0,
             "indicators": [f"Source '{extraction['domain']}' is a reputable fact-checking organization."],
             "fact_check": {"verdict": "Likely True", "explanation": "This content comes from a verified fact-checking organization."}
         })

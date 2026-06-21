@@ -1181,11 +1181,7 @@
             let finalVerdict = 'UNVERIFIED';
             let vClass = '';
 
-            if (fact && fact.verdict !== 'Unknown') {
-                finalVerdict = fact.verdict === 'Likely True' ? 'TRUE' : 'FAKE';
-            } else {
-                finalVerdict = data.prediction === 'Real' ? 'TRUE' : 'FAKE';
-            }
+            finalVerdict = data.prediction === 'Real' ? 'TRUE' : 'FAKE';
 
             vClass = finalVerdict === 'TRUE' ? 'res-real' : 'res-fake';
             const titleEl = document.getElementById('res-title');
